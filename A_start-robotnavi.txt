@@ -1,0 +1,239 @@
+import heapq
+
+directions = [(-1,0),(1,0),(0,-1),(0,1)]
+
+def heuristic(a, b):
+    # Manhattan distance
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+def a_star(grid, start, goal):
+    rows, cols = len(grid), len(grid[0])
+
+    pq = []
+    heapq.heappush(pq, (0, start, 0, [start]))
+
+    visited = set()
+
+    while pq:
+        f, (r, c), g, path = heapq.heappop(pq)
+
+        if (r, c) in visited:
+            continue
+
+        visited.add((r, c))
+
+        if (r, c) == goal:
+            return path
+
+        for dr, dc in directions:
+            nr, nc = r + dr, c + dc
+
+            if (0 <= nr < rows and 0 <= nc < cols and
+                grid[nr][nc] == 0 and (nr, nc) not in visited):
+
+                g_new = g + 1
+                f_new = g_new + heuristic((nr, nc), goal)
+
+                heapq.heappush(
+                    pq,
+                    (f_new, (nr, nc), g_new, path + [(nr, nc)])
+                )
+
+    return None
+
+# INPUT
+rows = int(input("Enter rows: "))
+cols = int(input("Enter cols: "))
+
+print("Enter grid (0=free, 1=obstacle):")
+grid = [list(map(int, input().split())) for _ in range(rows)]
+
+start = (int(input("Start row: ")), int(input("Start col: ")))
+goal = (int(input("Goal row: ")), int(input("Goal col: ")))
+
+path = a_star(grid, start, goal)
+
+if path:
+    print("\nPath:")
+    for step in path:
+        print(step)
+else:
+    print("No path found")
+
+Algorithm: Robot Navigation using A* Search
+
+START
+
+1. Define movement directions:
+      - Up
+      - Down
+      - Left
+      - Right
+
+2. Input:
+      - Number of rows
+      - Number of columns
+      - Grid values
+      - Start position
+      - Goal position
+
+3. Define heuristic function using Manhattan Distance:
+
+:contentReference[oaicite:0]{index=0}
+
+4. Create:
+      - Priority Queue
+      - Visited set
+
+5. Calculate:
+      g(n) = 0
+      h(n) = heuristic(start, goal)
+      f(n) = g(n) + h(n)
+
+:contentReference[oaicite:1]{index=1}
+
+6. Insert start node into priority queue
+   with:
+      - f(n)
+      - position
+      - g(n)
+      - path
+
+7. Repeat until priority queue becomes empty:
+
+      a. Remove node with smallest f(n).
+
+      b. If node already visited:
+            Continue.
+
+      c. Mark node as visited.
+
+      d. If current node equals goal:
+            Return path.
+
+      e. For each movement direction:
+
+            i. Calculate new position.
+
+           ii. Check:
+                  - Position inside grid
+                  - Cell is free (0)
+                  - Position not visited
+
+          iii. If valid:
+                  - Calculate g_new = g + 1
+                  - Calculate h_new using heuristic
+                  - Calculate f_new = g_new + h_new
+                  - Insert new node into priority queue
+
+8. If queue becomes empty:
+      Print "No path found"
+
+9. Print final path if found.
+
+STOP
+
+Pseudocode: Robot Navigation using A* Search
+
+START
+
+DEFINE directions:
+    UP, DOWN, LEFT, RIGHT
+
+FUNCTION heuristic(a, b)
+
+    RETURN
+    ABS(a.row - b.row) +
+    ABS(a.col - b.col)
+
+END FUNCTION
+
+
+FUNCTION a_star(grid, start, goal)
+
+    rows ← number of rows
+    cols ← number of columns
+
+    Create priority queue pq
+
+    Create visited set
+
+    INSERT
+    (0, start, 0, [start])
+    into pq
+
+    WHILE pq is not empty DO
+
+        REMOVE node with minimum f value
+
+        IF node already visited THEN
+            CONTINUE
+        END IF
+
+        ADD node to visited
+
+        IF node = goal THEN
+
+            RETURN path
+
+        END IF
+
+        FOR each direction (dr, dc) DO
+
+            nr ← r + dr
+            nc ← c + dc
+
+            IF position valid AND
+               cell is free AND
+               node not visited THEN
+
+                g_new ← g + 1
+
+                h_new ← heuristic(
+                            (nr, nc),
+                            goal
+                         )
+
+                f_new ← g_new + h_new
+
+                INSERT
+                (
+                  f_new,
+                  (nr, nc),
+                  g_new,
+                  updated_path
+                )
+                into pq
+
+            END IF
+
+        END FOR
+
+    END WHILE
+
+    RETURN NULL
+
+END FUNCTION
+
+
+INPUT rows, cols
+
+INPUT grid values
+
+INPUT start position
+
+INPUT goal position
+
+path ← a_star(grid, start, goal)
+
+IF path exists THEN
+
+    PRINT path
+
+ELSE
+
+    PRINT "No path found"
+
+END IF
+
+STOP

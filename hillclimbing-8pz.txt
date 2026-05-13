@@ -1,0 +1,298 @@
+import copy
+
+# Objective Function
+# Count tiles in correct position
+def objective_function(state, GOAL):
+    count = 0
+    for i in range(3):
+        for j in range(3):
+            if state[i][j] == GOAL[i][j] and state[i][j] != 0:
+                count += 1
+    return count
+
+
+# Find blank position
+def find_blank(state):
+    for i in range(3):
+        for j in range(3):
+            if state[i][j] == 0:
+                return i, j
+
+
+# Generate neighbors
+def generate_neighbors(state):
+    neighbors = []
+    x, y = find_blank(state)
+
+    moves = [(-1,0),(1,0),(0,-1),(0,1)]
+
+    for dx, dy in moves:
+        nx, ny = x + dx, y + dy
+
+        if 0 <= nx < 3 and 0 <= ny < 3:
+            new_state = copy.deepcopy(state)
+            new_state[x][y], new_state[nx][ny] = new_state[nx][ny], new_state[x][y]
+            neighbors.append(new_state)
+
+    return neighbors
+
+
+# Hill Climbing
+def hill_climbing(start, GOAL):
+
+    current = start
+    current_value = objective_function(current, GOAL)
+
+    print("\nInitial State:")
+    for row in current:
+        print(row)
+
+    print("Initial Objective Value =", current_value)
+
+    while True:
+
+        neighbors = generate_neighbors(current)
+
+        best_neighbor = None
+        best_value = -1
+
+        for n in neighbors:
+            value = objective_function(n, GOAL)
+
+            if value > best_value:
+                best_value = value
+                best_neighbor = n
+
+        # Stop condition
+        if best_value <= current_value:
+            print("\nStopped (Local Maximum / Plateau / Ridge)")
+            return current
+
+        # Move to better state
+        current = best_neighbor
+        current_value = best_value
+
+        print("\nCurrent State:")
+        for row in current:
+            print(row)
+
+        print("Objective Value =", current_value)
+
+        if current_value == 8:
+            print("\nGoal Reached!")
+            return current
+
+
+# Input from user
+print("Enter the initial 8 puzzle configuration (0 for blank):")
+
+start = []
+for i in range(3):
+    row = list(map(int,input().split()))
+    start.append(row)
+
+
+print("\nEnter the goal configuration:")
+
+GOAL = []
+for i in range(3):
+    row = list(map(int,input().split()))
+    GOAL.append(row)
+
+
+result = hill_climbing(start, GOAL)
+
+print("\nFinal State:")
+for row in result:
+    print(row)
+
+Algorithm: 8 Puzzle Problem using Hill Climbing
+
+START
+
+1. Input the initial puzzle configuration.
+
+2. Input the goal puzzle configuration.
+
+3. Define Objective Function:
+      a. Count the number of tiles that are in the correct position
+         compared to the goal state.
+      b. Ignore the blank tile (0).
+
+4. Find the blank tile position in the current state.
+
+5. Generate neighboring states by moving the blank tile:
+      - Up
+      - Down
+      - Left
+      - Right
+   (Only valid moves inside the puzzle boundary)
+
+6. Set current state = initial state.
+
+7. Calculate objective value of current state.
+
+8. Display current state and objective value.
+
+9. Repeat until solution is found or no improvement exists:
+
+      a. Generate all neighboring states.
+
+      b. For each neighbor:
+            - Calculate objective value.
+
+      c. Select neighbor with highest objective value.
+
+      d. If best neighbor value <= current value:
+            - Print "Stopped (Local Maximum / Plateau / Ridge)"
+            - Return current state.
+
+      e. Else:
+            - Move to best neighbor.
+            - Update current value.
+
+      f. Print current state and objective value.
+
+      g. If objective value = 8:
+            - Print "Goal Reached"
+            - Return current state.
+
+10. Print final state.
+
+STOP
+
+Pseudocode: 8 Puzzle using Hill Climbing
+
+START
+
+FUNCTION objective_function(state, GOAL)
+
+    count ← 0
+
+    FOR i ← 0 TO 2
+        FOR j ← 0 TO 2
+
+            IF state[i][j] = GOAL[i][j]
+               AND state[i][j] ≠ 0 THEN
+
+                count ← count + 1
+
+            END IF
+
+        END FOR
+    END FOR
+
+    RETURN count
+
+END FUNCTION
+
+
+FUNCTION find_blank(state)
+
+    FOR i ← 0 TO 2
+        FOR j ← 0 TO 2
+
+            IF state[i][j] = 0 THEN
+                RETURN (i, j)
+
+            END IF
+
+        END FOR
+    END FOR
+
+END FUNCTION
+
+
+FUNCTION generate_neighbors(state)
+
+    neighbors ← empty list
+
+    (x, y) ← find_blank(state)
+
+    moves ← {UP, DOWN, LEFT, RIGHT}
+
+    FOR each move
+
+        Compute new position (nx, ny)
+
+        IF position valid THEN
+
+            Create copy of state
+
+            Swap blank tile with adjacent tile
+
+            Add new state to neighbors
+
+        END IF
+
+    END FOR
+
+    RETURN neighbors
+
+END FUNCTION
+
+
+FUNCTION hill_climbing(start, GOAL)
+
+    current ← start
+
+    current_value ← objective_function(current, GOAL)
+
+    PRINT current state
+    PRINT current_value
+
+    WHILE TRUE DO
+
+        neighbors ← generate_neighbors(current)
+
+        best_neighbor ← NULL
+        best_value ← -1
+
+        FOR each neighbor n in neighbors DO
+
+            value ← objective_function(n, GOAL)
+
+            IF value > best_value THEN
+
+                best_value ← value
+                best_neighbor ← n
+
+            END IF
+
+        END FOR
+
+        IF best_value ≤ current_value THEN
+
+            PRINT "Stopped"
+            RETURN current
+
+        END IF
+
+        current ← best_neighbor
+
+        current_value ← best_value
+
+        PRINT current
+        PRINT current_value
+
+        IF current_value = 8 THEN
+
+            PRINT "Goal Reached"
+            RETURN current
+
+        END IF
+
+    END WHILE
+
+END FUNCTION
+
+
+INPUT start state
+
+INPUT goal state
+
+result ← hill_climbing(start, GOAL)
+
+PRINT result
+
+STOP

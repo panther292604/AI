@@ -1,0 +1,317 @@
+import heapq
+
+# Goal state
+goal = [
+    [1, 2, 3],
+    [8, 0, 4],
+    [7, 6, 5]
+]
+
+
+# Heuristic: number of misplaced tiles
+def heuristic(state):
+
+    misplaced = 0
+
+    for i in range(3):
+        for j in range(3):
+
+            if state[i][j] != 0 and state[i][j] != goal[i][j]:
+                misplaced += 1
+
+    return misplaced
+
+
+# Find blank position
+def find_blank(state):
+
+    for i in range(3):
+        for j in range(3):
+            if state[i][j] == 0:
+                return i, j
+
+
+# Generate neighbors
+def get_neighbors(state):
+
+    neighbors = []
+
+    x, y = find_blank(state)
+
+    moves = [
+        (x-1, y),
+        (x+1, y),
+        (x, y-1),
+        (x, y+1)
+    ]
+
+    for nx, ny in moves:
+
+        if 0 <= nx < 3 and 0 <= ny < 3:
+
+            new_state = [row[:] for row in state]
+
+            new_state[x][y], new_state[nx][ny] = \
+                new_state[nx][ny], new_state[x][y]
+
+            neighbors.append(new_state)
+
+    return neighbors
+
+
+def print_state(state):
+
+    for row in state:
+        print(row)
+    print()
+
+
+# Best First Search
+def best_first_search(initial):
+
+    visited = set()
+
+    pq = []
+
+    heapq.heappush(
+        pq,
+        (heuristic(initial), initial)
+    )
+
+    while pq:
+
+        h, state = heapq.heappop(pq)
+
+        state_tuple = tuple(
+            tuple(row) for row in state
+        )
+
+        if state_tuple in visited:
+            continue
+
+        visited.add(state_tuple)
+
+        print("h(n) =", h)
+        print_state(state)
+
+        if state == goal:
+
+            print("Goal Reached!")
+            return
+
+        for neighbor in get_neighbors(state):
+
+            neighbor_tuple = tuple(
+                tuple(row) for row in neighbor
+            )
+
+            if neighbor_tuple not in visited:
+
+                heapq.heappush(
+                    pq,
+                    (heuristic(neighbor), neighbor)
+                )
+
+
+# USER INPUT
+
+print("Enter initial configuration (use 0 for blank):")
+
+initial = []
+
+for i in range(3):
+
+    row = list(
+        map(
+            int,
+            input().split()
+        )
+    )
+
+    initial.append(row)
+
+
+# Run algorithm
+best_first_search(initial)
+
+Algorithm: 8 Puzzle using Best First Search
+
+START
+
+1. Define the goal state.
+
+2. Input the initial puzzle configuration.
+
+3. Define heuristic function:
+      a. Count number of misplaced tiles
+         compared to goal state.
+      b. Ignore blank tile (0).
+
+4. Find blank tile position in the puzzle.
+
+5. Generate neighboring states by moving blank tile:
+      - Up
+      - Down
+      - Left
+      - Right
+   (Only valid moves are allowed)
+
+6. Create:
+      - Priority Queue
+      - Visited set
+
+7. Insert initial state into priority queue
+   with heuristic value.
+
+8. Repeat until priority queue becomes empty:
+
+      a. Remove state with minimum heuristic value.
+
+      b. If state already visited:
+            Continue.
+
+      c. Mark state as visited.
+
+      d. Print current state and heuristic value.
+
+      e. If current state equals goal state:
+            Print "Goal Reached"
+            STOP.
+
+      f. Generate neighboring states.
+
+      g. For each neighbor:
+            - If not visited:
+                  Calculate heuristic value
+                  Insert into priority queue
+
+9. End search if queue becomes empty.
+
+STOP
+
+Pseudocode: 8 Puzzle using Best First Search
+
+START
+
+DEFINE goal state
+
+FUNCTION heuristic(state)
+
+    misplaced ← 0
+
+    FOR i ← 0 TO 2
+        FOR j ← 0 TO 2
+
+            IF state[i][j] ≠ 0 AND
+               state[i][j] ≠ goal[i][j] THEN
+
+                misplaced ← misplaced + 1
+
+            END IF
+
+        END FOR
+    END FOR
+
+    RETURN misplaced
+
+END FUNCTION
+
+
+FUNCTION find_blank(state)
+
+    FOR i ← 0 TO 2
+        FOR j ← 0 TO 2
+
+            IF state[i][j] = 0 THEN
+                RETURN (i, j)
+
+            END IF
+
+        END FOR
+    END FOR
+
+END FUNCTION
+
+
+FUNCTION get_neighbors(state)
+
+    neighbors ← empty list
+
+    (x, y) ← find_blank(state)
+
+    possible_moves ←
+        UP, DOWN, LEFT, RIGHT
+
+    FOR each move
+
+        Compute new position (nx, ny)
+
+        IF position valid THEN
+
+            Create copy of state
+
+            Swap blank tile
+
+            Add new state to neighbors
+
+        END IF
+
+    END FOR
+
+    RETURN neighbors
+
+END FUNCTION
+
+
+FUNCTION best_first_search(initial)
+
+    Create visited set
+
+    Create priority queue pq
+
+    INSERT initial state into pq
+    with heuristic value
+
+    WHILE pq is not empty DO
+
+        Remove state with minimum heuristic value
+
+        IF state already visited THEN
+            CONTINUE
+        END IF
+
+        Mark state as visited
+
+        PRINT state
+        PRINT heuristic value
+
+        IF state = goal THEN
+
+            PRINT "Goal Reached"
+            STOP
+
+        END IF
+
+        neighbors ← get_neighbors(state)
+
+        FOR each neighbor
+
+            IF neighbor not visited THEN
+
+                INSERT neighbor into pq
+                with heuristic value
+
+            END IF
+
+        END FOR
+
+    END WHILE
+
+END FUNCTION
+
+
+INPUT initial state
+
+CALL best_first_search(initial)
+
+STOP

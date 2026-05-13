@@ -1,0 +1,205 @@
+import heapq
+
+graph = {
+    "Hyderabad": {
+        "Bangalore": 500,
+        "Mumbai": 800,
+        "Nagpur": 500,
+        "Kolkata": 1500
+    },
+    "Nagpur": {
+        "Indore": 800,
+        "Kolkata": 1200
+    },
+    "Mumbai": {
+        "Indore": 600
+    },
+    "Indore": {
+        "Delhi": 800
+    },
+    "Bangalore": {},
+    "Kolkata": {},
+    "Delhi": {}
+}
+
+def calculate_heuristic(city):
+    if city == "Delhi":
+        return 0
+    if len(graph[city]) == 0:
+        return float('inf')
+    return min(graph[city].values())
+
+def best_first_search(start, goal):
+    visited = set()
+    pq = []
+    heapq.heappush(pq, (calculate_heuristic(start), start))
+    path = []
+    while pq:
+        h, node = heapq.heappop(pq)
+        if node not in visited:
+            print("Visiting:", node,
+                  "| Heuristic:", calculate_heuristic(node))
+            visited.add(node)
+            path.append(node)
+            if node == goal:
+                print("\nGoal Reached!")
+                return path
+            for neighbor in graph[node]:
+                if neighbor not in visited:
+                    heapq.heappush(
+                        pq,
+                        (calculate_heuristic(neighbor), neighbor)
+                    )
+    return None
+
+start = input("Enter start city: ")
+goal = input("Enter goal city: ")
+result = best_first_search(start, goal)
+print("\nPath taken:")
+if result:
+    print(" -> ".join(result))
+else:
+    print("No path found")
+
+Algorithm: Best First Search for City Graph
+
+START
+
+1. Define graph with cities and distances.
+
+2. Define heuristic function:
+      a. If city is goal city:
+            return 0
+      b. If city has no neighbors:
+            return infinity
+      c. Otherwise:
+            return minimum edge cost from current city
+
+3. Input:
+      - Start city
+      - Goal city
+
+4. Create:
+      - Visited set
+      - Priority queue
+
+5. Insert start city into priority queue
+   with heuristic value.
+
+6. Repeat until priority queue becomes empty:
+
+      a. Remove city with smallest heuristic value.
+
+      b. If city is not visited:
+
+            i. Print current city and heuristic value.
+
+           ii. Mark city as visited.
+
+          iii. Add city to path.
+
+           iv. If current city is goal:
+                  Print "Goal Reached"
+                  Return path
+
+            v. For each neighboring city:
+                  If neighbor not visited:
+                        Insert neighbor into priority queue
+                        using heuristic value
+
+7. If queue becomes empty:
+      Print "No path found"
+
+STOP
+
+Pseudocode: Best First Search for City Graph
+
+START
+
+DEFINE graph
+
+FUNCTION calculate_heuristic(city)
+
+    IF city = goal THEN
+        RETURN 0
+    END IF
+
+    IF city has no neighbors THEN
+        RETURN infinity
+    END IF
+
+    RETURN minimum edge cost from city
+
+END FUNCTION
+
+
+FUNCTION best_first_search(start, goal)
+
+    Create visited set
+
+    Create priority queue pq
+
+    Create empty path list
+
+    INSERT start into pq
+    with heuristic value
+
+    WHILE pq is not empty DO
+
+        REMOVE city with minimum heuristic value
+
+        IF city not in visited THEN
+
+            PRINT city
+            PRINT heuristic value
+
+            ADD city to visited
+
+            ADD city to path
+
+            IF city = goal THEN
+
+                PRINT "Goal Reached"
+
+                RETURN path
+
+            END IF
+
+            FOR each neighbor of city DO
+
+                IF neighbor not visited THEN
+
+                    INSERT neighbor into pq
+                    with heuristic value
+
+                END IF
+
+            END FOR
+
+        END IF
+
+    END WHILE
+
+    RETURN NULL
+
+END FUNCTION
+
+
+INPUT start city
+
+INPUT goal city
+
+result ← best_first_search(start, goal)
+
+IF result exists THEN
+
+    PRINT path
+
+ELSE
+
+    PRINT "No path found"
+
+END IF
+
+STOP
+

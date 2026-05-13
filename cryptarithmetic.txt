@@ -1,0 +1,233 @@
+from itertools import permutations
+import matplotlib.pyplot as plt
+
+
+def solve_cryptarithm(w1, w2, res):
+
+    letters = list(set(w1 + w2 + res))
+    if len(letters) > 10:
+        print("Too many unique letters")
+        return None
+
+    first_letters = {w1[0], w2[0], res[0]}
+    digits = range(10)
+
+    # Precompute positions (avoids repeated joins)
+    def word_to_number(word, mapping):
+        return sum(mapping[c] * (10 ** i) for i, c in enumerate(reversed(word)))
+
+    for perm in permutations(digits, len(letters)):
+        mapping = dict(zip(letters, perm))
+
+        # Constraint 1: No leading zero
+        if any(mapping[ch] == 0 for ch in first_letters):
+            continue
+
+        # Convert using faster method
+        n1 = word_to_number(w1, mapping)
+        n2 = word_to_number(w2, mapping)
+        n3 = word_to_number(res, mapping)
+
+        # Constraint 2: Equation satisfied
+        if n1 + n2 == n3:
+            return mapping, n1, n2, n3
+
+    return None
+
+
+def visualize_solution(w1, w2, res, n1, n2, n3):
+    fig, ax = plt.subplots()
+
+    text = (
+        f"  {w1}\n"
+        f"+ {w2}\n"
+        f"------\n"
+        f" {res}\n\n"
+        f"  {n1}\n"
+        f"+ {n2}\n"
+        f"------\n"
+        f" {n3}"
+    )
+
+    ax.text(0.1, 0.5, text, fontsize=16, family='monospace')
+    ax.axis('off')
+
+    plt.title("Cryptarithmetic Solution")
+    plt.show()
+
+
+# -------- INPUT --------
+w1 = input("Enter first word: ").upper()
+w2 = input("Enter second word: ").upper()
+res = input("Enter result word: ").upper()
+
+solution = solve_cryptarithm(w1, w2, res)
+
+if solution:
+    mapping, n1, n2, n3 = solution
+
+    print("\nSolution Found:\n")
+    for k in sorted(mapping):
+        print(k, "=", mapping[k])
+
+    print("\nVerification:")
+    print(n1)
+    print("+", n2)
+    print("=", n3)
+
+    visualize_solution(w1, w2, res, n1, n2, n3)
+
+else:
+    print("No solution exists")
+
+Algorithm: Cryptarithmetic Problem Solver
+
+START
+
+1. Input:
+      - First word
+      - Second word
+      - Result word
+
+2. Convert all words to uppercase.
+
+3. Find all unique letters from the three words.
+
+4. If number of unique letters > 10:
+      Print "Too many unique letters"
+      STOP
+
+5. Store first letters of all words
+   to avoid leading zero assignment.
+
+6. Generate all possible digit permutations
+   for unique letters.
+
+7. For each permutation:
+
+      a. Create mapping between letters and digits.
+
+      b. Check leading zero constraint:
+            If any first letter maps to 0:
+                  Continue to next permutation.
+
+      c. Convert words into numbers using mapping.
+
+      d. Check arithmetic condition:
+
+:contentReference[oaicite:0]{index=0}
+
+      e. If equation satisfied:
+            - Print mapping
+            - Print verification
+            - Visualize solution
+            - STOP
+
+8. If no valid mapping found:
+      Print "No solution exists"
+
+STOP
+
+Pseudocode: Cryptarithmetic Problem Solver
+
+START
+
+FUNCTION solve_cryptarithm(w1, w2, res)
+
+    letters ← unique letters from
+               w1, w2, and res
+
+    IF number of letters > 10 THEN
+
+        PRINT "Too many unique letters"
+
+        RETURN NULL
+
+    END IF
+
+    first_letters ←
+        first character of each word
+
+    digits ← 0 to 9
+
+    FUNCTION word_to_number(word, mapping)
+
+        number ← 0
+
+        FOR each character in word
+
+            Convert character using mapping
+
+            Build numeric value
+
+        END FOR
+
+        RETURN number
+
+    END FUNCTION
+
+
+    FOR each permutation of digits DO
+
+        mapping ← assign digits to letters
+
+        IF any first letter maps to 0 THEN
+            CONTINUE
+        END IF
+
+        n1 ← word_to_number(w1, mapping)
+
+        n2 ← word_to_number(w2, mapping)
+
+        n3 ← word_to_number(res, mapping)
+
+        IF n1 + n2 = n3 THEN
+
+            RETURN mapping, n1, n2, n3
+
+        END IF
+
+    END FOR
+
+    RETURN NULL
+
+END FUNCTION
+
+
+FUNCTION visualize_solution(
+            w1, w2, res,
+            n1, n2, n3
+         )
+
+    Display word equation
+
+    Display numeric equation
+
+END FUNCTION
+
+
+INPUT w1
+
+INPUT w2
+
+INPUT res
+
+solution ← solve_cryptarithm(
+                w1, w2, res
+            )
+
+IF solution exists THEN
+
+    PRINT mapping
+
+    PRINT verification
+
+    CALL visualize_solution()
+
+ELSE
+
+    PRINT "No solution exists"
+
+END IF
+
+STOP

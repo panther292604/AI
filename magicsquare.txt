@@ -1,0 +1,89 @@
+def magic_sq(n):
+    if n % 2 == 0:
+        print("Magic square using this method works only for odd numbers")
+        return
+    
+    square =  [[0 for _ in range(n)] for _ in range(n)]
+
+    i = 0
+    j = n // 2
+    for num in range(1, n*n + 1):
+        square[i][j] = num
+
+        new_i = (i - 1) % n
+        new_j = (j + 1) % n
+
+        if square[new_i][new_j]:
+            i = (i + 1) % n
+        else:
+            i = new_i
+            j = new_j
+    print("\nMagic Square: ")
+    for row in square:
+        print(row)
+
+n = int(input("Enter the size of the magic square (odd number): "))
+magic_sq(n)
+
+Algo: 
+1. Start.
+2. Read the value of n.
+3. Check whether n is odd.
+   If n is even:
+	Print message: “Magic square works only for odd numbers”.
+	Stop.
+4. Create an n × n matrix and initialize all elements to 0.
+5. Place the first number 1 in:
+	First row (0)
+	Middle column (n // 2)
+6. Repeat for numbers from 1 to n*n:
+   Place current number in the matrix.
+   Calculate next position:
+	Move one row up.
+	Move one column right.
+   Apply wrap-around using modulo operation.
+7. If the calculated position already contains a number:
+   Move one row down from the current position.
+8. Otherwise:
+	Move to the calculated position.
+9. Repeat until all numbers are filled.
+10. Print the magic square.
+11. Stop.
+
+Pseudocode:
+Algorithm MAGIC_SQUARE
+
+START
+
+INPUT n
+
+IF n is even THEN
+    PRINT "Magic square works only for odd numbers"
+    STOP
+END IF
+
+Create matrix square[n][n]
+Initialize all elements to 0
+
+SET i = 0
+SET j = n / 2
+
+FOR num = 1 TO n*n DO
+
+    square[i][j] = num
+
+    new_i = (i - 1 + n) MOD n
+    new_j = (j + 1) MOD n
+
+    IF square[new_i][new_j] is not 0 THEN
+        i = (i + 1) MOD n
+    ELSE
+        i = new_i
+        j = new_j
+    END IF
+
+END FOR
+
+PRINT square
+
+STOP

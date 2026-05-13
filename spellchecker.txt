@@ -1,0 +1,151 @@
+import nltk
+
+def simple_spell_checker(word, vocabulary):
+
+    # Check if word is correct
+    if word in vocabulary:
+        return word, []
+
+    # Find similar words
+    candidates = [
+        w for w in vocabulary
+        if abs(len(w) - len(word)) <= 1 and w[0] == word[0]
+    ]
+
+    # Sort by edit distance
+    suggestions = sorted(
+        candidates,
+        key=lambda w: nltk.edit_distance(word, w)
+    )[:3]
+
+    return None, suggestions
+
+
+if __name__ == "__main__":
+
+    vocab = [
+        "artificial", "intelligence", "algorithm",
+        "python", "machine", "learning",
+        "photosynthesis", "technology",
+        "heuristic", "constraint",
+        "search", "programming",
+        "software", "database", "system"
+    ]
+
+    print("--- NLP: SPELL CHECKER ---")
+
+    test = input("Enter Word: ").lower()
+
+    correct, sug = simple_spell_checker(test, vocab)
+
+    if correct:
+        print(f"'{test}' is correct.")
+    else:
+        if sug:
+            print("Misspelled. Suggestions:", ", ".join(sug))
+        else:
+            print("No suggestions found.")
+
+Algorithm: Simple Spell Checker using NLP
+
+START
+
+1. Define a vocabulary list containing valid words.
+
+2. Input a word from the user.
+
+3. Convert input word to lowercase.
+
+4. Check whether input word exists in vocabulary:
+      a. If yes:
+            Print "Word is correct"
+            STOP
+
+5. Generate candidate words:
+      a. Select words from vocabulary where:
+            - First letter matches input word
+            - Length difference is at most 1
+
+6. Calculate edit distance between input word
+   and each candidate word.
+
+7. Sort candidate words based on minimum
+   edit distance.
+
+8. Select top 3 closest words as suggestions.
+
+9. If suggestions exist:
+      Print suggested words.
+
+10. Else:
+      Print "No suggestions found"
+
+STOP
+
+Pseudocode: Simple Spell Checker using NLP
+
+START
+
+FUNCTION simple_spell_checker(word, vocabulary)
+
+    IF word exists in vocabulary THEN
+
+        RETURN word, empty_list
+
+    END IF
+
+    candidates ← empty list
+
+    FOR each vocab_word in vocabulary DO
+
+        IF first character matches AND
+           length difference ≤ 1 THEN
+
+            ADD vocab_word to candidates
+
+        END IF
+
+    END FOR
+
+    SORT candidates using edit distance
+
+    suggestions ← first 3 candidates
+
+    RETURN NULL, suggestions
+
+END FUNCTION
+
+
+DEFINE vocabulary list
+
+PRINT "SPELL CHECKER"
+
+INPUT test_word
+
+CONVERT test_word to lowercase
+
+(correct, suggestions) ←
+    simple_spell_checker(
+        test_word,
+        vocabulary
+    )
+
+IF correct exists THEN
+
+    PRINT "Word is correct"
+
+ELSE
+
+    IF suggestions exist THEN
+
+        PRINT suggestions
+
+    ELSE
+
+        PRINT "No suggestions found"
+
+    END IF
+
+END IF
+
+STOP

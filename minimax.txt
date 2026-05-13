@@ -1,0 +1,386 @@
+import math
+
+# Board
+board = [
+    ['X', ' ', ' '],
+    [' ', 'O', ' '],
+    [' ', ' ', ' ']
+]
+
+def print_board():
+    for r in board:
+        print(" | ".join(r))
+        print("-" * 9)
+
+def is_winner(player):
+    for i in range(3):
+        if all(board[i][j] == player for j in range(3)):
+            return True
+        if all(board[j][i] == player for j in range(3)):
+            return True
+
+    if all(board[i][i] == player for i in range(3)):
+        return True
+    if all(board[i][2-i] == player for i in range(3)):
+        return True
+
+    return False
+
+def is_full():
+    return all(cell != ' ' for row in board for cell in row)
+
+def minimax(is_max):
+    if is_winner('X'):
+        return 10
+    if is_winner('O'):
+        return -10
+    if is_full():
+        return 0
+
+    if is_max:
+        best = -math.inf
+        for i in range(3):
+            for j in range(3):
+                if board[i][j] == ' ':
+                    board[i][j] = 'X'
+                    val = minimax(False)
+                    board[i][j] = ' '
+                    best = max(best, val)
+        return best
+    else:
+        best = math.inf
+        for i in range(3):
+            for j in range(3):
+                if board[i][j] == ' ':
+                    board[i][j] = 'O'
+                    val = minimax(True)
+                    board[i][j] = ' '
+                    best = min(best, val)
+        return best
+
+def best_move(player):
+    best_val = -math.inf if player == 'X' else math.inf
+    move = None
+
+    print("\nMove evaluations:")
+
+    for i in range(3):
+        for j in range(3):
+            if board[i][j] == ' ':
+                board[i][j] = player
+
+                val = minimax(player == 'O')
+
+                print(f"Move ({i}, {j}) -> Value: {val}")
+
+                board[i][j] = ' '
+
+                if (player == 'X' and val > best_val) or \
+                   (player == 'O' and val < best_val):
+                    best_val = val
+                    move = (i, j)
+
+    print(f"Best Move: {move} with value {best_val}")
+    return move
+
+def detect_turn():
+    x_count = sum(row.count('X') for row in board)
+    o_count = sum(row.count('O') for row in board)
+    return 'X' if x_count == o_count else 'O'
+
+print("Initial Board:")
+print_board()
+
+while True:
+    turn = detect_turn()
+    print(f"\nTurn: {turn}")
+
+    move = best_move(turn)
+
+    if move:
+        board[move[0]][move[1]] = turn
+
+    print_board()
+
+    if is_winner(turn):
+        print(f"\n{turn} wins!")
+        break
+
+    if is_full():
+        print("\nGame Draw!")
+        break
+
+Algorithm: Tic Tac Toe using Minimax Algorithm
+
+START
+
+1. Initialize 3×3 Tic Tac Toe board.
+
+2. Display the board.
+
+3. Define function is_winner(player):
+      a. Check all rows.
+      b. Check all columns.
+      c. Check both diagonals.
+      d. If player occupies all positions:
+            Return TRUE
+      e. Otherwise:
+            Return FALSE
+
+4. Define function is_full():
+      a. If all cells are filled:
+            Return TRUE
+      b. Otherwise:
+            Return FALSE
+
+5. Define Minimax function:
+
+      a. If player X wins:
+            Return +10
+
+      b. If player O wins:
+            Return -10
+
+      c. If board is full:
+            Return 0
+
+      d. If maximizing player:
+            i. Set best = -infinity
+           ii. Try all empty cells
+          iii. Place X
+           iv. Call minimax recursively
+            v. Undo move
+           vi. Store maximum value
+          vii. Return best value
+
+      e. Else (minimizing player):
+            i. Set best = +infinity
+           ii. Try all empty cells
+          iii. Place O
+           iv. Call minimax recursively
+            v. Undo move
+           vi. Store minimum value
+          vii. Return best value
+
+6. Define function best_move(player):
+
+      a. Initialize best value.
+
+      b. For each empty cell:
+            i. Place current player symbol.
+           ii. Evaluate move using minimax.
+          iii. Undo move.
+           iv. Store best move.
+
+      c. Return best move.
+
+7. Detect whose turn it is:
+      a. Count X and O symbols.
+      b. If counts equal:
+            Turn = X
+         Else:
+            Turn = O
+
+8. Repeat until game ends:
+
+      a. Detect current turn.
+
+      b. Find best move.
+
+      c. Place symbol on board.
+
+      d. Display updated board.
+
+      e. If current player wins:
+            Print winner
+            STOP
+
+      f. If board full:
+            Print "Game Draw"
+            STOP
+
+END
+
+Pseudocode: Tic Tac Toe using Minimax
+
+START
+
+INITIALIZE board
+
+FUNCTION print_board()
+
+    DISPLAY board
+
+END FUNCTION
+
+
+FUNCTION is_winner(player)
+
+    FOR each row
+
+        IF all cells contain player THEN
+            RETURN TRUE
+        END IF
+
+    END FOR
+
+    FOR each column
+
+        IF all cells contain player THEN
+            RETURN TRUE
+        END IF
+
+    END FOR
+
+    IF diagonal contains player THEN
+        RETURN TRUE
+    END IF
+
+    IF opposite diagonal contains player THEN
+        RETURN TRUE
+    END IF
+
+    RETURN FALSE
+
+END FUNCTION
+
+
+FUNCTION is_full()
+
+    IF all cells filled THEN
+        RETURN TRUE
+    END IF
+
+    RETURN FALSE
+
+END FUNCTION
+
+
+FUNCTION minimax(is_max)
+
+    IF X wins THEN
+        RETURN 10
+    END IF
+
+    IF O wins THEN
+        RETURN -10
+    END IF
+
+    IF board full THEN
+        RETURN 0
+    END IF
+
+    IF is_max THEN
+
+        best ← -infinity
+
+        FOR each empty cell
+
+            PLACE X
+
+            value ← minimax(FALSE)
+
+            REMOVE X
+
+            best ← MAX(best, value)
+
+        END FOR
+
+        RETURN best
+
+    ELSE
+
+        best ← +infinity
+
+        FOR each empty cell
+
+            PLACE O
+
+            value ← minimax(TRUE)
+
+            REMOVE O
+
+            best ← MIN(best, value)
+
+        END FOR
+
+        RETURN best
+
+    END IF
+
+END FUNCTION
+
+
+FUNCTION best_move(player)
+
+    IF player = X THEN
+        best_value ← -infinity
+    ELSE
+        best_value ← +infinity
+    END IF
+
+    FOR each empty cell
+
+        PLACE player symbol
+
+        value ← minimax(player = O)
+
+        PRINT move and value
+
+        REMOVE symbol
+
+        UPDATE best move
+
+    END FOR
+
+    RETURN best move
+
+END FUNCTION
+
+
+FUNCTION detect_turn()
+
+    COUNT X symbols
+
+    COUNT O symbols
+
+    IF counts equal THEN
+        RETURN X
+    ELSE
+        RETURN O
+    END IF
+
+END FUNCTION
+
+
+PRINT initial board
+
+WHILE TRUE DO
+
+    turn ← detect_turn()
+
+    move ← best_move(turn)
+
+    PLACE turn at move position
+
+    PRINT board
+
+    IF turn wins THEN
+
+        PRINT winner
+
+        STOP
+
+    END IF
+
+    IF board full THEN
+
+        PRINT "Game Draw"
+
+        STOP
+
+    END IF
+
+END WHILE
+
+STOP

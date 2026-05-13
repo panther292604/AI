@@ -1,0 +1,220 @@
+import math
+from collections import Counter
+
+docs = [
+    "I'd like an apple.",
+    "An apple a day keeps the doctor away.",
+    "Never compare an apple to an orange.",
+    "I prefer scikit-learn to orange."
+]
+
+#STOPWORDS (important)
+stopwords = {"a", "an", "the", "to", "i", "d", "like"}
+
+def tokenize(doc):
+    words = doc.lower().replace(".", "").replace(",", "").replace("'", "").split()
+    return [w for w in words if w not in stopwords]
+
+tokens = [tokenize(doc) for doc in docs]
+
+vocab = sorted(set(word for doc in tokens for word in doc))
+
+def compute_tf(doc):
+    tf = Counter(doc)
+    total = len(doc)
+    return {word: tf[word] / total for word in vocab}
+
+tf_vectors = [compute_tf(doc) for doc in tokens]
+
+# IDF
+N = len(docs)
+idf = {}
+for word in vocab:
+    df = sum(1 for doc in tokens if word in doc)
+    idf[word] = math.log(N / df)
+
+def compute_tfidf(tf):
+    return [tf[word] * idf[word] for word in vocab]
+
+tfidf_vectors = [compute_tfidf(tf) for tf in tf_vectors]
+
+def cosine(v1, v2):
+    dot = sum(a*b for a, b in zip(v1, v2))
+    norm1 = math.sqrt(sum(a*a for a in v1))
+    norm2 = math.sqrt(sum(b*b for b in v2))
+    return dot / (norm1 * norm2)
+
+sims = [cosine(tfidf_vectors[0], tfidf_vectors[i]) for i in range(len(docs))]
+sims[0] = -1
+
+print(sims.index(max(sims)) + 1)
+
+Algorithm: Document Similarity using TF-IDF and Cosine Similarity
+
+START
+
+1. Define list of documents.
+
+2. Define stopwords list.
+
+3. Tokenize each document:
+      a. Convert text to lowercase.
+      b. Remove punctuation symbols.
+      c. Split into words.
+      d. Remove stopwords.
+
+4. Create vocabulary:
+      - Store all unique words from all documents.
+
+5. Compute TF (Term Frequency):
+
+:contentReference[oaicite:0]{index=0}
+
+      a. Count occurrences of each word.
+      b. Divide by total number of words.
+
+6. Compute IDF (Inverse Document Frequency):
+
+:contentReference[oaicite:1]{index=1}
+
+      where:
+      - N = total number of documents
+      - DF = number of documents containing the word
+
+7. Compute TF-IDF vector:
+
+:contentReference[oaicite:2]{index=2}
+
+8. Compute cosine similarity between
+   first document and all other documents:
+
+:contentReference[oaicite:3]{index=3}
+
+9. Ignore similarity of document with itself.
+
+10. Find document having maximum similarity.
+
+11. Print index of most similar document.
+
+STOP
+
+Pseudocode: TF-IDF Document Similarity
+
+START
+
+DEFINE documents
+
+DEFINE stopwords
+
+
+FUNCTION tokenize(document)
+
+    CONVERT document to lowercase
+
+    REMOVE punctuation
+
+    SPLIT document into words
+
+    REMOVE stopwords
+
+    RETURN filtered words
+
+END FUNCTION
+
+
+tokens ← tokenize each document
+
+vocab ← all unique words
+
+
+FUNCTION compute_tf(document)
+
+    COUNT frequency of each word
+
+    total ← number of words
+
+    FOR each word in vocabulary DO
+
+        TF[word] ←
+        frequency / total
+
+    END FOR
+
+    RETURN TF
+
+END FUNCTION
+
+
+FOR each document DO
+
+    COMPUTE TF vector
+
+END FOR
+
+
+N ← total number of documents
+
+FOR each word in vocabulary DO
+
+    df ← number of documents
+          containing word
+
+    IDF[word] ← log(N / df)
+
+END FOR
+
+
+FUNCTION compute_tfidf(tf)
+
+    FOR each word in vocabulary DO
+
+        TFIDF[word] ←
+        TF[word] × IDF[word]
+
+    END FOR
+
+    RETURN TFIDF vector
+
+END FUNCTION
+
+
+FOR each TF vector DO
+
+    COMPUTE TF-IDF vector
+
+END FOR
+
+
+FUNCTION cosine(v1, v2)
+
+    dot_product ← sum of
+                   corresponding products
+
+    norm1 ← square root of
+             sum of squares of v1
+
+    norm2 ← square root of
+             sum of squares of v2
+
+    RETURN
+    dot_product / (norm1 × norm2)
+
+END FUNCTION
+
+
+FOR each document DO
+
+    similarity ← cosine(
+                     document1,
+                     current_document
+                 )
+
+END FOR
+
+IGNORE similarity of first document with itself
+
+FIND maximum similarity
+
+PRINT index of most similar document
+
+STOP

@@ -1,0 +1,195 @@
+from collections import deque
+
+# Directions: up, down, left, right
+directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+
+def bfs(grid, start, goal):
+    rows = len(grid)
+    cols = len(grid[0])
+
+    queue = deque()
+    queue.append((start[0], start[1], []))
+
+    visited = set()
+    visited.add(start)
+
+    while queue:
+        r, c, path = queue.popleft()
+
+        if (r, c) == goal:
+            return path + [(r, c)]
+
+        for dr, dc in directions:
+            nr, nc = r + dr, c + dc
+
+            if (0 <= nr < rows and 0 <= nc < cols and
+                grid[nr][nc] == 0 and (nr, nc) not in visited):
+
+                queue.append((nr, nc, path + [(r, c)]))
+                visited.add((nr, nc))
+
+    return None
+
+
+# USER INPUT 
+
+rows = int(input("Enter number of rows: "))
+cols = int(input("Enter number of columns: "))
+
+print("Enter the grid (0 = free, 1 = obstacle):")
+grid = []
+for i in range(rows):
+    row = list(map(int, input().split()))
+    grid.append(row)
+
+start_row = int(input("Enter start row: "))
+start_col = int(input("Enter start column: "))
+
+goal_row = int(input("Enter goal row: "))
+goal_col = int(input("Enter goal column: "))
+
+start = (start_row, start_col)
+goal = (goal_row, goal_col)
+
+path = bfs(grid, start, goal)
+
+if path:
+    print("\nPath found:")
+    for step in path:
+        print(step)
+else:
+    print("\nNo path exists")
+
+Algorithm: Robot Navigation using BFS
+
+START
+
+1. Define four movement directions:
+      - Up
+      - Down
+      - Left
+      - Right
+
+2. Input:
+      - Number of rows
+      - Number of columns
+      - Grid values
+      - Start position
+      - Goal position
+
+3. Create:
+      - Queue for BFS
+      - Visited set
+
+4. Insert start position into queue
+   along with empty path.
+
+5. Mark start position as visited.
+
+6. Repeat until queue becomes empty:
+
+      a. Remove front position (r, c, path)
+         from queue.
+
+      b. If current position equals goal:
+            Return complete path.
+
+      c. For each movement direction:
+
+            i. Calculate new position:
+                  nr = r + dr
+                  nc = c + dc
+
+           ii. Check whether:
+                  - Position is inside grid
+                  - Cell is free (0)
+                  - Position is not visited
+
+          iii. If valid:
+                  - Add new position into queue
+                  - Store updated path
+                  - Mark position as visited
+
+7. If queue becomes empty:
+      Return "No path exists"
+
+8. Print final path if found.
+
+STOP
+
+Pseudocode: Robot Navigation using BFS
+
+START
+
+DEFINE directions:
+    UP, DOWN, LEFT, RIGHT
+
+FUNCTION bfs(grid, start, goal)
+
+    rows ← number of rows in grid
+    cols ← number of columns in grid
+
+    Create queue
+
+    ENQUEUE (start_row, start_col, empty_path)
+
+    Create visited set
+
+    ADD start to visited
+
+    WHILE queue is not empty DO
+
+        (r, c, path) ← DEQUEUE from queue
+
+        IF (r, c) = goal THEN
+
+            RETURN path + current position
+
+        END IF
+
+        FOR each direction (dr, dc) DO
+
+            nr ← r + dr
+            nc ← c + dc
+
+            IF nr and nc are inside grid AND
+               grid[nr][nc] = 0 AND
+               (nr, nc) not visited THEN
+
+                ENQUEUE
+                (nr, nc, path + current position)
+
+                ADD (nr, nc) to visited
+
+            END IF
+
+        END FOR
+
+    END WHILE
+
+    RETURN NULL
+
+END FUNCTION
+
+
+INPUT rows, cols
+
+INPUT grid values
+
+INPUT start position
+
+INPUT goal position
+
+path ← bfs(grid, start, goal)
+
+IF path exists THEN
+
+    PRINT path
+
+ELSE
+
+    PRINT "No path exists"
+
+END IF
+
+STOP

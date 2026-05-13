@@ -1,0 +1,279 @@
+import heapq
+
+goal = [
+    [1, 2, 3],
+    [8, 0, 4],
+    [7, 6, 5]
+]
+
+def heuristic(state):
+    misplaced = 0
+    for i in range(3):
+        for j in range(3):
+            if state[i][j] != 0 and state[i][j] != goal[i][j]:
+                misplaced += 1
+    return misplaced
+
+def find_blank(state):
+    for i in range(3):
+        for j in range(3):
+            if state[i][j] == 0:
+                return i, j
+
+def get_neighbors(state):
+    neighbors = []
+    x, y = find_blank(state)
+
+    moves = [(x-1,y),(x+1,y),(x,y-1),(x,y+1)]
+
+    for nx, ny in moves:
+        if 0 <= nx < 3 and 0 <= ny < 3:
+            new_state = [row[:] for row in state]
+            new_state[x][y], new_state[nx][ny] = new_state[nx][ny], new_state[x][y]
+            neighbors.append(new_state)
+
+    return neighbors
+
+def a_star(initial):
+    pq = []
+    heapq.heappush(pq, (heuristic(initial), 0, initial))
+
+    visited = set()
+
+    while pq:
+        f, g, state = heapq.heappop(pq)
+
+        state_tuple = tuple(tuple(row) for row in state)
+
+        if state_tuple in visited:
+            continue
+
+        visited.add(state_tuple)
+
+        print("f(n):", f, "| g(n):", g, "| h(n):", heuristic(state))
+        for row in state:
+            print(row)
+        print()
+
+        if state == goal:
+            print("Goal Reached!")
+            return
+
+        for neighbor in get_neighbors(state):
+            neighbor_tuple = tuple(tuple(row) for row in neighbor)
+
+            if neighbor_tuple not in visited:
+                g_new = g + 1
+                f_new = g_new + heuristic(neighbor)
+                heapq.heappush(pq, (f_new, g_new, neighbor))
+
+# INPUT
+print("Enter initial configuration (use 0 for blank space):")
+initial = [list(map(int, input().split())) for _ in range(3)]
+
+a_star(initial)
+
+Algorithm: 8 Puzzle using A* Search Algorithm
+
+START
+
+1. Define the goal state.
+
+2. Input the initial puzzle configuration.
+
+3. Define heuristic function:
+      a. Count the number of misplaced tiles.
+      b. Ignore blank tile (0).
+
+4. Find blank tile position in the puzzle.
+
+5. Generate neighboring states by moving blank tile:
+      - Up
+      - Down
+      - Left
+      - Right
+   (Only valid moves allowed)
+
+6. Create:
+      - Priority Queue
+      - Visited set
+
+7. Calculate:
+      g(n) = 0
+      h(n) = heuristic(initial)
+      f(n) = g(n) + h(n)
+
+:contentReference[oaicite:0]{index=0}
+
+8. Insert initial state into priority queue.
+
+9. Repeat until priority queue becomes empty:
+
+      a. Remove state with smallest f(n).
+
+      b. If state already visited:
+            Continue.
+
+      c. Mark state as visited.
+
+      d. Print current state and values of:
+            - f(n)
+            - g(n)
+            - h(n)
+
+      e. If current state equals goal state:
+            Print "Goal Reached"
+            STOP
+
+      f. Generate neighboring states.
+
+      g. For each neighbor:
+            i. If neighbor not visited:
+                  - Calculate new g(n)
+                  - Calculate h(n)
+                  - Calculate f(n)
+                  - Insert into priority queue
+
+10. End search if queue becomes empty.
+
+STOP
+
+Pseudocode: 8 Puzzle using A* Search Algorithm
+
+START
+
+DEFINE goal state
+
+FUNCTION heuristic(state)
+
+    misplaced ← 0
+
+    FOR i ← 0 TO 2
+        FOR j ← 0 TO 2
+
+            IF state[i][j] ≠ 0 AND
+               state[i][j] ≠ goal[i][j] THEN
+
+                misplaced ← misplaced + 1
+
+            END IF
+
+        END FOR
+    END FOR
+
+    RETURN misplaced
+
+END FUNCTION
+
+
+FUNCTION find_blank(state)
+
+    FOR i ← 0 TO 2
+        FOR j ← 0 TO 2
+
+            IF state[i][j] = 0 THEN
+                RETURN (i, j)
+
+            END IF
+
+        END FOR
+    END FOR
+
+END FUNCTION
+
+
+FUNCTION get_neighbors(state)
+
+    neighbors ← empty list
+
+    (x, y) ← find_blank(state)
+
+    possible_moves ←
+        UP, DOWN, LEFT, RIGHT
+
+    FOR each move
+
+        Compute new position (nx, ny)
+
+        IF position valid THEN
+
+            Create copy of state
+
+            Swap blank tile
+
+            Add new state to neighbors
+
+        END IF
+
+    END FOR
+
+    RETURN neighbors
+
+END FUNCTION
+
+
+FUNCTION a_star(initial)
+
+    Create priority queue pq
+
+    Create visited set
+
+    g ← 0
+
+    f ← heuristic(initial)
+
+    INSERT (f, g, initial) into pq
+
+    WHILE pq is not empty DO
+
+        REMOVE state with minimum f value
+
+        IF state already visited THEN
+            CONTINUE
+        END IF
+
+        Mark state as visited
+
+        PRINT f(n), g(n), h(n)
+
+        PRINT current state
+
+        IF state = goal THEN
+
+            PRINT "Goal Reached"
+
+            STOP
+
+        END IF
+
+        neighbors ← get_neighbors(state)
+
+        FOR each neighbor
+
+            IF neighbor not visited THEN
+
+                g_new ← g + 1
+
+                h_new ← heuristic(neighbor)
+
+                f_new ← g_new + h_new
+
+                INSERT
+                (f_new, g_new, neighbor)
+                into pq
+
+            END IF
+
+        END FOR
+
+    END WHILE
+
+END FUNCTION
+
+
+INPUT initial state
+
+CALL a_star(initial)
+
+STOP
+

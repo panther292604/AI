@@ -1,0 +1,428 @@
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+
+
+class Variable:
+    def __init__(self, row, col, direction, length):
+        self.row = row
+        self.col = col
+        self.direction = direction
+        self.length = length
+
+    def __repr__(self):
+        return f"Var({self.row},{self.col},{self.direction},{self.length})"
+
+
+class Crossword:
+    def __init__(self, structure, words):
+        self.structure = structure
+        self.words = words
+        self.height = len(structure)
+        self.width = len(structure[0])
+
+        self.variables = self.find_variables()
+        self.overlaps = self.compute_overlaps()
+
+    def find_variables(self):
+        variables = []
+
+        # Horizontal
+        for i in range(self.height):
+            j = 0
+            while j < self.width:
+                if self.structure[i][j] == '-':
+                    start = j
+                    while j < self.width and self.structure[i][j] == '-':
+                        j += 1
+                    length = j - start
+                    if length > 1:
+                        variables.append(Variable(i, start, "across", length))
+                j += 1
+
+        # Vertical
+        for j in range(self.width):
+            i = 0
+            while i < self.height:
+                if self.structure[i][j] == '-':
+                    start = i
+                    while i < self.height and self.structure[i][j] == '-':
+                        i += 1
+                    length = i - start
+                    if length > 1:
+                        variables.append(Variable(start, j, "down", length))
+                i += 1
+
+        return variables
+
+    def compute_overlaps(self):
+        overlaps = {}
+        for v1 in self.variables:
+            for v2 in self.variables:
+                if v1 == v2:
+                    continue
+
+                for i in range(v1.length):
+                    for j in range(v2.length):
+                        r1 = v1.row + (i if v1.direction == "down" else 0)
+                        c1 = v1.col + (i if v1.direction == "across" else 0)
+
+                        r2 = v2.row + (j if v2.direction == "down" else 0)
+                        c2 = v2.col + (j if v2.direction == "across" else 0)
+
+                        if r1 == r2 and c1 == c2:
+                            overlaps[(v1, v2)] = (i, j)
+
+        return overlaps
+
+
+class CrosswordSolver:
+    def __init__(self, crossword):
+        self.crossword = crossword
+        self.domains = {
+            var: crossword.words[:] for var in crossword.variables
+        }
+
+    def enforce_node_consistency(self):
+        for var in self.domains:
+            self.domains[var] = [
+                word for word in self.domains[var]
+                if len(word) == var.length
+            ]
+
+    def consistent(self, assignment):
+        if len(set(assignment.values())) != len(assignment):
+            return False
+
+        for var in assignment:
+            word = assignment[var]
+
+            for other in assignment:
+                if var == other:
+                    continue
+
+                if (var, other) in self.crossword.overlaps:
+                    i, j = self.crossword.overlaps[(var, other)]
+                    if word[i] != assignment[other][j]:
+                        return False
+        return True
+
+    def select_unassigned(self, assignment):
+        for var in self.crossword.variables:
+            if var not in assignment:
+                return var
+
+    def backtrack(self, assignment):
+        if len(assignment) == len(self.crossword.variables):
+            return assignment
+
+        var = self.select_unassigned(assignment)
+
+        for word in self.domains[var]:
+            new_assignment = assignment.copy()
+            new_assignment[var] = word
+
+            if self.consistent(new_assignment):
+                result = self.backtrack(new_assignment)
+                if result:
+                    return result
+
+        return None
+
+    def solve(self):
+        self.enforce_node_consistency()
+        return self.backtrack({})
+
+
+def draw_crossword(structure, assignment):
+    height = len(structure)
+    width = len(structure[0])
+
+    fig, ax = plt.subplots()
+    ax.set_xlim(0, width)
+    ax.set_ylim(0, height)
+
+    for i in range(height):
+        for j in range(width):
+            color = 'black' if structure[i][j] == '+' else 'white'
+            rect = Rectangle((j, height - i - 1), 1, 1,
+                             edgecolor='black', facecolor=color)
+            ax.add_patch(rect)
+
+    for var, word in assignment.items():
+        for k in range(var.length):
+            row = var.row + (k if var.direction == "down" else 0)
+            col = var.col + (k if var.direction == "across" else 0)
+
+            ax.text(col + 0.5, height - row - 0.5, word[k],
+                    ha='center', va='center', fontsize=16)
+
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.set_title("Crossword Solution")
+
+    plt.show()
+
+
+
+def get_input():
+    n = int(input("Enter grid size (e.g., 10): "))
+
+    print("Enter grid row by row (use '+' for block, '-' for empty):")
+    structure = []
+    for _ in range(n):
+        row = list(input().strip())
+        structure.append(row)
+
+    words_input = input("Enter words separated by comma: ")
+    words = [w.strip().upper() for w in words_input.split(",")]
+
+    return structure, words
+
+
+if __name__ == "__main__":
+    structure, words = get_input()
+
+    crossword = Crossword(structure, words)
+    solver = CrosswordSolver(crossword)
+
+    solution = solver.solve()
+
+    if solution:
+        draw_crossword(structure, solution)
+    else:
+        print("No solution found.")
+
+
+Algorithm: Crossword Puzzle Solver using CSP and Backtracking
+
+START
+
+1. Input:
+      - Grid size
+      - Crossword structure
+      - List of words
+
+2. Create Variable class:
+      - Store row
+      - Store column
+      - Store direction
+      - Store word length
+
+3. Create Crossword class:
+
+      a. Store crossword structure and words.
+
+      b. Find all variables:
+            i. Find horizontal word slots.
+           ii. Find vertical word slots.
+
+      c. Compute overlaps between variables:
+            - Find common cell positions
+            - Store overlap indices
+
+4. Create CrosswordSolver class:
+
+      a. Initialize domains:
+            - Assign all words to each variable.
+
+      b. Enforce node consistency:
+            - Remove words whose length does not
+              match variable length.
+
+      c. Check consistency:
+            i. No duplicate words allowed.
+           ii. Overlapping letters must match.
+
+      d. Select unassigned variable.
+
+      e. Apply Backtracking:
+            i. If all variables assigned:
+                  Return solution.
+
+           ii. Select unassigned variable.
+
+          iii. Try each possible word.
+
+           iv. Add word to assignment.
+
+            v. Check consistency.
+
+           vi. If consistent:
+                  Recursively continue.
+
+          vii. If failure occurs:
+                  Backtrack.
+
+5. Solve crossword using backtracking search.
+
+6. If solution exists:
+      - Draw crossword grid
+      - Fill words into grid
+      - Display solution
+
+7. Else:
+      Print "No solution found"
+
+STOP
+
+Pseudocode: Crossword Puzzle Solver using CSP
+
+START
+
+CLASS Variable
+
+    STORE:
+        row
+        col
+        direction
+        length
+
+END CLASS
+
+
+CLASS Crossword
+
+    FUNCTION find_variables()
+
+        FIND horizontal word slots
+
+        FIND vertical word slots
+
+        RETURN variable list
+
+    END FUNCTION
+
+
+    FUNCTION compute_overlaps()
+
+        FOR each variable v1
+            FOR each variable v2
+
+                IF v1 ≠ v2 THEN
+
+                    FIND common cell positions
+
+                    STORE overlap indices
+
+                END IF
+
+            END FOR
+        END FOR
+
+        RETURN overlaps
+
+    END FUNCTION
+
+END CLASS
+
+
+CLASS CrosswordSolver
+
+    INITIALIZE domains for each variable
+
+    FUNCTION enforce_node_consistency()
+
+        REMOVE words whose length
+        does not match variable length
+
+    END FUNCTION
+
+
+    FUNCTION consistent(assignment)
+
+        IF duplicate words exist THEN
+            RETURN FALSE
+        END IF
+
+        FOR each overlapping variable pair
+
+            IF overlapping letters mismatch THEN
+                RETURN FALSE
+            END IF
+
+        END FOR
+
+        RETURN TRUE
+
+    END FUNCTION
+
+
+    FUNCTION select_unassigned(assignment)
+
+        RETURN first unassigned variable
+
+    END FUNCTION
+
+
+    FUNCTION backtrack(assignment)
+
+        IF all variables assigned THEN
+            RETURN assignment
+        END IF
+
+        var ← select unassigned variable
+
+        FOR each word in domain[var]
+
+            new_assignment ← assignment + word
+
+            IF consistent(new_assignment) THEN
+
+                result ← backtrack(new_assignment)
+
+                IF result exists THEN
+                    RETURN result
+                END IF
+
+            END IF
+
+        END FOR
+
+        RETURN NULL
+
+    END FUNCTION
+
+
+    FUNCTION solve()
+
+        enforce_node_consistency()
+
+        RETURN backtrack(empty assignment)
+
+    END FUNCTION
+
+END CLASS
+
+
+FUNCTION draw_crossword()
+
+    DRAW crossword grid
+
+    FILL words into grid
+
+    DISPLAY crossword
+
+END FUNCTION
+
+
+INPUT crossword structure
+
+INPUT word list
+
+CREATE crossword object
+
+CREATE solver object
+
+solution ← solver.solve()
+
+IF solution exists THEN
+
+    DISPLAY crossword solution
+
+ELSE
+
+    PRINT "No solution found"
+
+END IF
+
+STOP

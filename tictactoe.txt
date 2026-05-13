@@ -1,0 +1,331 @@
+board = [' ' for _ in range(9)] 
+ 
+def print_board(): 
+    for i in range(0, 9, 3): 
+        print(board[i], "|", board[i+1], "|", board[i+2]) 
+    print()
+
+def check_winner(player):
+    win_positions = [
+        (0, 1, 2), (3, 4, 5), (6, 7, 8),  # rows    
+        (0, 3, 6), (1, 4, 7), (2, 5, 8),  # columns
+        (0, 4, 8), (2, 4, 6)              # diagonals   
+    ]
+
+    for x, y, z in win_positions:
+        if board[x] == board[y] == board[z] == player:
+            return True
+    return False
+    
+def is_full():
+    return ' ' not in board
+
+def minimax(is_max):
+    if check_winner('O'):
+        return 1
+    if check_winner('X'):
+        return -1
+    if is_full():
+        return 0    
+    
+    if is_max:
+        best = -100
+        for i in range(9):
+            if board[i] == ' ':
+                board[i] = 'O'
+                best = max(best, minimax(False))
+                board[i] = ' '
+        return best
+    else:   
+        best = 100
+        for i in range(9):
+            if board[i] == ' ':
+                board[i] = 'X'
+                best = min(best, minimax(True))
+                board[i] = ' '
+        return best
+    
+def best_move():
+    best = -100
+    move = -1
+    for i in range(9):
+        if board[i] == ' ':
+            board[i] = 'O'
+            score = minimax(False)
+            board[i] = ' '
+            if score > best:
+                best = score
+                move = i
+    return move
+
+def play_game():
+    print("You are 'X' and the computer is 'O'.")
+    print_board()
+
+    for turn in range(9):
+        if turn % 2 == 0:
+            pos = int(input("Enter your move (0-8): "))
+
+            if board[pos] != ' ':
+                print("Invalid move! Try again.")
+                continue
+
+            board[pos] = 'X'
+
+        else:
+            pos = best_move()
+            board[pos] = 'O'
+
+        print_board()
+
+        if check_winner('X'):
+            print("You win!")
+            return
+
+        if check_winner('O'):
+            print("Computer wins!")
+            return
+
+    print("It's a Draw!")
+
+play_game()
+
+Algo:
+1. Create a board with 9 empty spaces.
+
+2. Display the board in 3x3 format.
+
+3. Define all winning positions:
+      - Rows
+      - Columns
+      - Diagonals
+
+4. Create a function check_winner(player):
+      a. Check all winning positions.
+      b. If all positions contain the same player symbol,
+         return TRUE.
+      c. Otherwise return FALSE.
+
+5. Create a function is_full():
+      a. If no empty space exists on the board,
+         return TRUE.
+      b. Otherwise return FALSE.
+
+6. Create a recursive function minimax(is_max):
+
+      a. If computer ('O') wins,
+            return +1.
+
+      b. If player ('X') wins,
+            return -1.
+
+      c. If board is full,
+            return 0.
+
+      d. If is_max is TRUE:
+            i. Set best = -infinity
+           ii. For every empty cell:
+                  - Place 'O'
+                  - Call minimax(FALSE)
+                  - Remove 'O'
+                  - Store maximum score
+          iii. Return best score
+
+      e. Else:
+            i. Set best = +infinity
+           ii. For every empty cell:
+                  - Place 'X'
+                  - Call minimax(TRUE)
+                  - Remove 'X'
+                  - Store minimum score
+          iii. Return best score
+
+7. Create function best_move():
+
+      a. Set best = -infinity
+      b. For every empty cell:
+            - Place 'O'
+            - Calculate score using minimax(FALSE)
+            - Remove 'O'
+            - If score is greater than best:
+                  update best score
+                  store move position
+      c. Return best move position
+
+8. Start the game loop for 9 turns:
+
+      a. If it is player's turn:
+            - Input move
+            - Check if move is valid
+            - Place 'X'
+
+      b. Else:
+            - Find best move using best_move()
+            - Place 'O'
+
+      c. Display updated board
+
+      d. Check if player wins:
+            - Print "You win"
+            - STOP
+
+      e. Check if computer wins:
+            - Print "Computer wins"
+            - STOP
+
+9. If no winner after all turns:
+      Print "It's a Draw"
+
+STOP
+
+Psedocode:
+Algorithm TIC_TAC_TOE_MINIMAX
+
+START
+
+Create board with 9 empty spaces
+
+FUNCTION print_board()
+    Display board in 3x3 format
+END FUNCTION
+
+FUNCTION check_winner(player)
+
+    Define winning positions:
+        rows, columns, diagonals
+
+    FOR each winning position
+        IF all positions contain player symbol THEN
+            RETURN TRUE
+        END IF
+    END FOR
+
+    RETURN FALSE
+
+END FUNCTION
+
+FUNCTION is_full()
+
+    IF no empty spaces exist THEN
+        RETURN TRUE
+    ELSE
+        RETURN FALSE
+    END IF
+
+END FUNCTION
+
+FUNCTION minimax(is_max)
+
+    IF computer 'O' wins THEN
+        RETURN 1
+    END IF
+
+    IF player 'X' wins THEN
+        RETURN -1
+    END IF
+
+    IF board is full THEN
+        RETURN 0
+    END IF
+
+    IF is_max = TRUE THEN
+
+        best = -infinity
+
+        FOR each empty cell
+            Place 'O'
+            score = minimax(FALSE)
+            Remove 'O'
+            best = maximum(best, score)
+        END FOR
+
+        RETURN best
+
+    ELSE
+
+        best = +infinity
+
+        FOR each empty cell
+            Place 'X'
+            score = minimax(TRUE)
+            Remove 'X'
+            best = minimum(best, score)
+        END FOR
+
+        RETURN best
+
+    END IF
+
+END FUNCTION
+
+FUNCTION best_move()
+
+    best = -infinity
+    move = -1
+
+    FOR each empty cell
+
+        Place 'O'
+
+        score = minimax(FALSE)
+
+        Remove 'O'
+
+        IF score > best THEN
+            best = score
+            move = cell position
+        END IF
+
+    END FOR
+
+    RETURN move
+
+END FUNCTION
+
+FUNCTION play_game()
+
+    Print game instructions
+    print_board()
+
+    FOR turn = 0 to 8
+
+        IF turn is even THEN
+
+            INPUT player move
+
+            IF move invalid THEN
+                Print "Invalid move"
+                Continue
+            END IF
+
+            Place 'X'
+
+        ELSE
+
+            move = best_move()
+
+            Place 'O'
+
+        END IF
+
+        print_board()
+
+        IF player wins THEN
+            Print "You win"
+            STOP
+        END IF
+
+        IF computer wins THEN
+            Print "Computer wins"
+            STOP
+        END IF
+
+    END FOR
+
+    Print "Draw"
+
+END FUNCTION
+
+CALL play_game()
+
+STOP

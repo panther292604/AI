@@ -1,0 +1,180 @@
+def is_safe(board, row, col, n):
+    for i in range(col):
+        if board[row][i] == 1:
+            return False
+        
+    for i, j in zip(range(row, -1, -1), range(col, -1, -1)):
+        if board[i][j] == 1:
+            return False
+        
+    for i, j in zip(range(row, n), range(col, -1, -1)):
+        if board[i][j] == 1:
+            return False
+    
+    return True
+
+def solve(board, col, n):
+    if col >= n:
+        return True
+    
+    for i in range(n):
+        if is_safe(board, i, col, n):
+            board[i][col] = 1
+            
+            if solve(board, col + 1, n):
+                return True
+            
+            board[i][col] = 0
+    
+    return False
+
+def n_queens(n):
+    board = [[0] * n for _ in range(n)]
+
+    if not solve(board, 0, n):
+        print("No solution exists for N =", n)
+        return
+    print("One of the solutions for N =", n)
+    for row in board:
+        print(row)
+
+n = int(input("Enter the number of queens (N): "))
+n_queens(n)
+
+Algo:
+Algorithm: N-Queens Problem using Backtracking
+
+START
+
+1. Input the number of queens N.
+
+2. Create an N × N chessboard initialized with 0.
+
+3. Define function is_safe(board, row, col, N):
+
+      a. Check left side of current row.
+         If queen exists, return FALSE.
+
+      b. Check upper-left diagonal.
+         If queen exists, return FALSE.
+
+      c. Check lower-left diagonal.
+         If queen exists, return FALSE.
+
+      d. If no queen attacks the position,
+         return TRUE.
+
+4. Define recursive function solve(board, col, N):
+
+      a. If col >= N:
+            return TRUE
+         (All queens are placed successfully)
+
+      b. For each row i from 0 to N-1:
+
+            i. Check if position (i, col) is safe.
+
+           ii. If safe:
+                  - Place queen at board[i][col] = 1
+
+          iii. Recursively call solve(board, col + 1, N)
+
+           iv. If recursive call returns TRUE:
+                  return TRUE
+
+            v. If placement does not lead to solution:
+                  - Remove queen
+                  - Set board[i][col] = 0
+                  (Backtracking)
+
+      c. If no row is safe in current column:
+            return FALSE
+
+5. Call solve(board, 0, N)
+
+6. If solution exists:
+      Print the chessboard
+
+7. Else:
+      Print "No solution exists"
+
+STOP
+
+Pseudocode:
+Algorithm N_QUEENS
+
+START
+
+INPUT N
+
+Create board[N][N]
+Initialize all cells with 0
+
+FUNCTION is_safe(board, row, col, N)
+
+    FOR i = 0 TO col - 1
+        IF board[row][i] = 1 THEN
+            RETURN FALSE
+        END IF
+    END FOR
+
+    FOR each upper-left diagonal element
+        IF queen exists THEN
+            RETURN FALSE
+        END IF
+    END FOR
+
+    FOR each lower-left diagonal element
+        IF queen exists THEN
+            RETURN FALSE
+        END IF
+    END FOR
+
+    RETURN TRUE
+
+END FUNCTION
+
+
+FUNCTION solve(board, col, N)
+
+    IF col >= N THEN
+        RETURN TRUE
+    END IF
+
+    FOR i = 0 TO N - 1
+
+        IF is_safe(board, i, col, N) THEN
+
+            board[i][col] = 1
+
+            IF solve(board, col + 1, N) = TRUE THEN
+                RETURN TRUE
+            END IF
+
+            board[i][col] = 0
+
+        END IF
+
+    END FOR
+
+    RETURN FALSE
+
+END FUNCTION
+
+
+IF solve(board, 0, N) = FALSE THEN
+
+    PRINT "No solution exists"
+
+ELSE
+
+    PRINT "Solution:"
+    
+    FOR each row in board
+        PRINT row
+    END FOR
+
+END IF
+
+STOP
+

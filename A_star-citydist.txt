@@ -1,0 +1,222 @@
+import heapq
+
+graph = {
+    "Hyderabad": {"Bangalore": 500, "Mumbai": 800, "Nagpur": 500, "Kolkata": 1500},
+    "Nagpur": {"Indore": 800, "Kolkata": 1200},
+    "Mumbai": {"Indore": 600},
+    "Indore": {"Delhi": 800},
+    "Bangalore": {},
+    "Kolkata": {},
+    "Delhi": {}
+}
+
+def heuristic(city):
+    if city == "Delhi":
+        return 0
+    if len(graph[city]) == 0:
+        return float('inf')
+    return min(graph[city].values())
+
+def a_star(start, goal):
+    pq = []
+    heapq.heappush(pq, (0, start, 0, [start]))  # (f, node, g, path)
+
+    visited = set()
+
+    while pq:
+        f, node, g, path = heapq.heappop(pq)
+
+        if node in visited:
+            continue
+
+        visited.add(node)
+
+        print("f(n):", f, "| g(n):", g, "| h(n):", heuristic(node))
+
+        if node == goal:
+            return path
+
+        for neighbor, cost in graph[node].items():
+            if neighbor not in visited:
+                g_new = g + cost
+                f_new = g_new + heuristic(neighbor)
+                heapq.heappush(pq, (f_new, neighbor, g_new, path + [neighbor]))
+
+    return None
+
+start = input("Enter start city: ")
+goal = input("Enter goal city: ")
+
+result = a_star(start, goal)
+
+print("\nPath:")
+if result:
+    print(" -> ".join(result))
+else:
+    print("No path found")
+
+Algorithm: A* Search for City Graph
+
+START
+
+1. Define graph with cities and travel costs.
+
+2. Define heuristic function:
+      a. If city is goal city:
+            return 0
+      b. If city has no neighbors:
+            return infinity
+      c. Otherwise:
+            return minimum outgoing edge cost
+
+3. Input:
+      - Start city
+      - Goal city
+
+4. Create:
+      - Priority Queue
+      - Visited set
+
+5. Calculate:
+      g(n) = 0
+      h(n) = heuristic(start)
+      f(n) = g(n) + h(n)
+
+:contentReference[oaicite:0]{index=0}
+
+6. Insert start city into priority queue along with:
+      - f(n)
+      - city name
+      - g(n)
+      - path
+
+7. Repeat until priority queue becomes empty:
+
+      a. Remove node with smallest f(n).
+
+      b. If node already visited:
+            Continue.
+
+      c. Mark node as visited.
+
+      d. Print:
+            - f(n)
+            - g(n)
+            - h(n)
+
+      e. If node equals goal city:
+            Return path.
+
+      f. For each neighboring city:
+
+            i. Calculate:
+                  g_new = current cost + edge cost
+
+           ii. Calculate:
+                  h_new = heuristic(neighbor)
+
+          iii. Calculate:
+                  f_new = g_new + h_new
+
+           iv. Insert neighbor into priority queue.
+
+8. If queue becomes empty:
+      Print "No path found"
+
+STOP
+
+Pseudocode: A* Search for City Graph
+
+START
+
+DEFINE graph
+
+FUNCTION heuristic(city)
+
+    IF city = goal THEN
+        RETURN 0
+    END IF
+
+    IF city has no neighbors THEN
+        RETURN infinity
+    END IF
+
+    RETURN minimum outgoing edge cost
+
+END FUNCTION
+
+
+FUNCTION a_star(start, goal)
+
+    Create priority queue pq
+
+    Create visited set
+
+    INSERT
+    (0, start, 0, [start])
+    into pq
+
+    WHILE pq is not empty DO
+
+        REMOVE node with minimum f value
+
+        IF node already visited THEN
+            CONTINUE
+        END IF
+
+        ADD node to visited
+
+        PRINT f(n), g(n), h(n)
+
+        IF node = goal THEN
+
+            RETURN path
+
+        END IF
+
+        FOR each neighbor and cost
+        of current node DO
+
+            IF neighbor not visited THEN
+
+                g_new ← g + cost
+
+                h_new ← heuristic(neighbor)
+
+                f_new ← g_new + h_new
+
+                INSERT
+                (f_new,
+                 neighbor,
+                 g_new,
+                 updated_path)
+                into pq
+
+            END IF
+
+        END FOR
+
+    END WHILE
+
+    RETURN NULL
+
+END FUNCTION
+
+
+INPUT start city
+
+INPUT goal city
+
+result ← a_star(start, goal)
+
+IF result exists THEN
+
+    PRINT path
+
+ELSE
+
+    PRINT "No path found"
+
+END IF
+
+STOP
